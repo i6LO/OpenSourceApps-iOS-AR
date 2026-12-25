@@ -6,7 +6,7 @@
 
 | # | التطبيق | المجلد | المصدر الأصلي | الإصدار العربي | التعريب | البناء وإنتاج IPA | ملف IPA |
 |---|---|---|---|---|---|---|---|
-| 1 | **AltStore** | [`01-AltStore`](01-AltStore/) | [altstoreio/AltStore](https://github.com/altstoreio/AltStore) (`marketplace` @ `56854e6`) | `v1.0.1` | **`100%`** (`721/721`) | **مكتمل** ([CI #51769704414](https://github.com/i6LO/app/actions/runs/51769704414)) | [`AltStore-AR-v1.0.1.ipa`](01-AltStore/Releases/AltStore-AR-v1.0.1.ipa) (`46.7 MiB`) |
+| 1 | **AltStore** | [`01-AltStore`](01-AltStore/) | [altstoreio/AltStore](https://github.com/altstoreio/AltStore) (`marketplace` @ `56854e6`) | `v1.0.2` | **`100%`** (`721/721`) | **مكتمل** ([CI #51777523126](https://github.com/i6LO/OpenSourceApps-iOS-AR/actions/runs/51777523126)) | [`AltStore-AR-v1.0.2.ipa`](01-AltStore/Releases/AltStore-AR-v1.0.2.ipa) (`46.7 MiB`) |
 | 2 | **Ente Photos** | `02-EntePhotos` | [ente-io/ente](https://github.com/ente-io/ente) | قيد الاستكمال | لم يُرفع بعد | لم يُبنَ بعد | — |
 | 3 | **a-Shell** | `03-aShell` | [holzschu/a-shell](https://github.com/holzschu/a-shell) | قيد الاستكمال | لم يُرفع بعد | لم يُبنَ بعد | — |
 | 4 | **LocalSend** | `04-LocalSend` | [localsend/localsend](https://github.com/localsend/localsend) | قيد الاستكمال | لم يُرفع بعد | لم يُبنَ بعد | — |

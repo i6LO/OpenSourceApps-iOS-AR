@@ -1,5 +1,12 @@
 # Changelog — 01-AltStore (Arabic Edition)
 
+## v1.0.2 — 2026-12-25 (Build 88)
+### Fixed
+- **CloudKit Launch Crash (`NSInternalInconsistencyException`):** Added `RuntimeEntitlements` (`embedded.mobileprovision` inspection) and made `CKContainer` properties in `AltStore/Fediverse/iCloudAPI.swift` lazy optionals so personally signed builds (Hema Store / ESign) never construct unavailable CloudKit containers on launch.
+- **MarketplaceKit Launch Crash (`iOS 18+` / `iOS 27.2.1`):** Guarded `AppTrackerView` (`TabBarController.swift`), `AppMarketplace` (`init`, `update`, `catalogRegion`, `installedApps`), and `VerifyAppPledgeOperation` behind `RuntimeEntitlements.hasMarketplaceEntitlement`.
+- **Background Core Data Crash (`SIGABRT`):** Guarded `DatabaseManager.purgeLoggedErrors(before:completion:)` with `guard self.isStarted` to prevent crashing when entering background before the database opens.
+- **Build Number Bump:** Incremented `CURRENT_PROJECT_VERSION` from `87` to `88`.
+
 ## v1.0.1 — 2026-12-25
 ### Fixed
 - **Sideloaded Launch Error (`NSCocoaErrorDomain Code=512` / `NSPOSIXErrorDomain Code=22 Invalid argument`):** Fixed `DatabaseManager.migrateDatabaseToAppGroupIfNeeded` in `AltStoreCore/Model/DatabaseManager.swift` so migration is skipped safely when the App Group container (`group.io.altstore.AltStore`) is unavailable on personally signed builds (e.g., via Hema Store) or when legacy and target paths resolve to the same sandbox directory.
