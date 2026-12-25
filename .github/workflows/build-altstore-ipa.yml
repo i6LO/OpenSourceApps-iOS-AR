@@ -1,3 +1,4 @@
+# Free public macOS CI workflow for unsigned AltStore-AR iOS IPA
 name: Build unsigned AltStore-AR iOS IPA
 
 on:
