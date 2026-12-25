@@ -1,0 +1,125 @@
+name: Build unsigned AltStore-AR iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "01-AltStore/**"
+      - ".github/workflows/build-altstore-ipa.yml"
+      - "!01-AltStore/Releases/**"
+      - "!01-AltStore/*.md"
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Arabic Edition IPA version label"
+        required: false
+        default: "1.0.2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-altstore-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-altstore-ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: 01-AltStore
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify toolchain and Arabic localization catalogs
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          python3 - <<'EOF'
+          import json, glob, plistlib
+          total, ar = 0, 0
+          for p in sorted(glob.glob("**/*.xcstrings", recursive=True)):
+              d = json.load(open(p, encoding="utf-8"))
+              for k, v in d.get("strings", {}).items():
+                  total += 1
+                  assert "ar" in v.get("localizations", {}), f"Missing ar key {k!r} in {p}"
+                  ar += 1
+          assert ar == total and total >= 721, f"Unexpected counts: {ar}/{total}"
+          info = plistlib.load(open("AltStore/Info.plist", "rb"))
+          assert info.get("CFBundleDevelopmentRegion") == "ar"
+          assert "ar" in info.get("CFBundleLocalizations", [])
+          assert len(info.get("UIAppFonts", [])) == 4
+          print(f"Localization check OK: {ar}/{total} Arabic keys, 4 Cairo fonts registered.")
+          EOF
+
+      - name: Fetch pinned upstream dependencies
+        run: |
+          set -euo pipefail
+          bash Scripts/fetch_dependencies.sh
+          ls -la Dependencies/
+
+      - name: Build unsigned iPhoneOS arm64 Release app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -workspace AltStore-iOS.xcworkspace \
+            -scheme AltStore \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/AltStoreDerived" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+
+      - name: Package and verify unsigned AltStore-AR IPA
+        id: package
+        run: |
+          set -euo pipefail
+          REL_VER="${{ github.event.inputs.release_version || '1.0.2' }}"
+          APP="$RUNNER_TEMP/AltStoreDerived/Build/Products/Release-iphoneos/AltStore.app"
+          test -d "$APP"
+          EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          test -f "$APP/$EXECUTABLE"
+          /usr/bin/file "$APP/$EXECUTABLE"
+          xcrun lipo -info "$APP/$EXECUTABLE" | grep arm64
+          xcrun vtool -show-build "$APP/$EXECUTABLE" | tee "$RUNNER_TEMP/altstore-platform.txt"
+          grep -E 'platform[[:space:]]+IOS([[:space:]]|$)' "$RUNNER_TEMP/altstore-platform.txt"
+
+          echo "=== Verifying bundled Arabic lproj & Cairo fonts ==="
+          test -d "$APP/ar.lproj"
+          ls -la "$APP/ar.lproj"
+          for f in Cairo-Regular.ttf Cairo-Medium.ttf Cairo-SemiBold.ttf Cairo-Bold.ttf; do
+            test -f "$APP/$f"
+          done
+          echo "Verified ar.lproj and all 4 Cairo TTF fonts inside AltStore.app"
+
+          # Strip any ad-hoc signatures across app, frameworks, and plugins
+          find "$APP" -name "_CodeSignature" -type d -exec rm -rf {} + 2>/dev/null || true
+          find "$APP" -name "embedded.mobileprovision" -type f -delete 2>/dev/null || true
+          if /usr/bin/codesign -dv "$APP" >/dev/null 2>&1; then
+            /usr/bin/codesign --remove-signature "$APP" || true
+          fi
+
+          IPA="AltStore-AR-v${REL_VER}.ipa"
+          mkdir -p "$RUNNER_TEMP/AltStorePackage/Payload" "$GITHUB_WORKSPACE/dist-altstore"
+          /usr/bin/ditto "$APP" "$RUNNER_TEMP/AltStorePackage/Payload/AltStore.app"
+          (cd "$RUNNER_TEMP/AltStorePackage" && /usr/bin/zip -qry "$GITHUB_WORKSPACE/dist-altstore/$IPA" Payload)
+          /usr/bin/unzip -tq "$GITHUB_WORKSPACE/dist-altstore/$IPA"
+          (cd "$GITHUB_WORKSPACE/dist-altstore" && shasum -a 256 "$IPA" > SHA256SUMS.txt)
+          ls -lh "$GITHUB_WORKSPACE/dist-altstore/"
+          cat "$GITHUB_WORKSPACE/dist-altstore/SHA256SUMS.txt"
+          echo "ipa=$IPA" >> "$GITHUB_OUTPUT"
+          echo "version=$REL_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Upload AltStore-AR unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AltStore-AR-v${{ steps.package.outputs.version }}-Unsigned
+          path: dist-altstore/
+          if-no-files-found: error
+          retention-days: 14

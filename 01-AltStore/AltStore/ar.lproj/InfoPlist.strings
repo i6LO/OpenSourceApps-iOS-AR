@@ -1,0 +1,14 @@
+/* Localized versions of Info.plist keys (Arabic) */
+
+"CFBundleDisplayName" = "AltStore";
+"CFBundleName" = "AltStore";
+"NSLocalNetworkUsageDescription" = "يستخدم AltStore الشبكة المحلية للعثور على AltServer والتواصل معه.";
+
+/* Home Screen Quick Actions */
+"Before Deleting…" = "قبل الحذف…";
+"Once deleted, you won’t be able to update apps." = "بعد الحذف، لن تتمكن من تحديث التطبيقات.";
+"Need Help?" = "تحتاج إلى مساعدة؟";
+"Check out our FAQ." = "اطّلع على الأسئلة الشائعة.";
+
+/* Document & UTType Descriptions */
+"iOS App" = "تطبيق iOS";

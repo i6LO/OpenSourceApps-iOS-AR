@@ -1,0 +1,16 @@
+.DS_Store
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+*.mobileprovision
+*.p12
+*.xcresult
+dist/
+dist-altstore/
+__pycache__/
+*.ipa
+!*/Releases/
+!*/Releases/*.ipa
+!01-AltStore/AltStore/Resources/AltBackup.ipa
